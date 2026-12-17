@@ -7,7 +7,8 @@
   },
   "scripts": {
     "build": "turbo build",
-    "dev": "turbo dev",
+    "dev": "turbo run dev --parallel",
+
     "lint": "turbo lint",
     "clean": "turbo clean",
     "db:push": "turbo -F @oli/db db:push",
