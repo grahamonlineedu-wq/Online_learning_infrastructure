@@ -1,0 +1,22 @@
+{
+  "name": "online_learning_infrastructure",
+  "private": true,
+  "packageManager": "pnpm@9.0.0",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build": "turbo build",
+    "dev": "turbo dev",
+    "lint": "turbo lint",
+    "clean": "turbo clean",
+    "db:push": "turbo -F @oli/db db:push",
+    "db:studio": "turbo -F @oli/db db:studio"
+  },
+  "devDependencies": {
+    "turbo": "^2.0.0",
+    "prettier": "^3.3.0",
+    "eslint": "^9.0.0",
+    "typescript": "^5.5.0"
+  }
+}

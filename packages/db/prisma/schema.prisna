@@ -1,0 +1,88 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String       @id @default(cuid())
+  clerkId       String       @unique
+  email         String       @unique
+  name          String?
+  imageUrl      String?
+  role          UserRole     @default(STUDENT)
+  createdAt     DateTime     @default(now())
+  enrollments   Enrollment[]
+  courses       Course[]     @relation("InstructorCourses")
+}
+
+model Course {
+  id            String       @id @default(cuid())
+  title         String
+  slug          String       @unique
+  description   String       @db.Text
+  imageUrl      String?
+  price         Int?         // In cents. Null = free
+  published     Boolean      @default(false)
+  instructorId  String
+  instructor    User         @relation("InstructorCourses", fields: [instructorId], references: [id])
+  modules       Module[]
+  enrollments   Enrollment[]
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+}
+
+model Module {
+  id          String   @id @default(cuid())
+  title       String
+  position    Int
+  courseId    String
+  course      Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessons     Lesson[]
+  @@unique([courseId, position])
+}
+
+model Lesson {
+  id          String       @id @default(cuid())
+  title       String
+  slug        String
+  content     String?      @db.Text
+  videoUrl    String?
+  duration    Int?         // Seconds
+  position    Int
+  isFree      Boolean      @default(false)
+  moduleId    String
+  module      Module       @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  progress    Progress[]
+  @@unique([moduleId, position])
+}
+
+model Enrollment {
+  id        String   @id @default(cuid())
+  userId    String
+  courseId  String
+  user      User     @relation(fields: [userId], references: [id])
+  course    Course   @relation(fields: [courseId], references: [id])
+  createdAt DateTime @default(now())
+  @@unique([userId, courseId])
+}
+
+model Progress {
+  id          String   @id @default(cuid())
+  userId      String
+  lessonId    String
+  completed   Boolean  @default(false)
+  watchedSec  Int      @default(0)
+  lesson      Lesson   @relation(fields: [lessonId], references: [id])
+  updatedAt   DateTime @updatedAt
+  @@unique([userId, lessonId])
+}
+
+enum UserRole {
+  STUDENT
+  INSTRUCTOR
+  ADMIN
+}
